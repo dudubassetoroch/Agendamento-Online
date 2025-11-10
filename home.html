@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agendamento</title>
+  <style>
+    /* ====== ESTILO GERAL ====== */
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #cb6ce6, #9b51e0);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      background: #fff;
+      width: 90%;
+      max-width: 420px;
+      padding: 30px 25px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      text-align: center;
+      color: #cb6ce6;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    h2 {
+      text-align: center;
+      color: #6b6b6b;
+      margin-top: 25px;
+      font-size: 18px;
+    }
+
+    label {
+      font-weight: 600;
+      color: #555;
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      font-size: 15px;
+      border-radius: 10px;
+      border: 2px solid #eee;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #cb6ce6;
+      box-shadow: 0 0 6px rgba(203, 108, 230, 0.4);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #cb6ce6, #9b51e0);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.5px;
+    }
+
+    button:hover {
+      transform: scale(1.03);
+      box-shadow: 0 4px 12px rgba(203, 108, 230, 0.4);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 15px;
+    }
+
+    li {
+      background-color: #f9f5ff;
+      margin: 8px 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border-left: 4px solid #cb6ce6;
+      color: #444;
+      font-size: 15px;
+      transition: 0.2s;
+    }
+
+    li:hover {
+      background-color: #f2e8ff;
+    }
+
+    /* ====== RESPONSIVIDADE ====== */
+    @media (max-width: 500px) {
+      .container {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 22px;
+      }
+
+      input, button {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📅 Agendamentos</h1>
+
+    <label for="dataEscolhida">Selecione uma data:</label>
+    <input type="date" id="dataEscolhida">
+
+    <div id="formAgendamento" class="form">
+      <input type="text" id="nome" placeholder="Nome do cliente">
+      <input type="time" id="hora">
+      <input type="text" id="servico" placeholder="Serviço a ser feito">
+      <button id="btnAgendar">Agendar</button>
+    </div>
+
+    <h2>Agendamentos do dia</h2>
+    <ul id="listaAgendamentos"></ul>
+  </div>
+
+  <script>
+    const dataEscolhida = document.getElementById('dataEscolhida');
+    const btnAgendar = document.getElementById('btnAgendar');
+    const listaAgendamentos = document.getElementById('listaAgendamentos');
+    const nome = document.getElementById('nome');
+    const hora = document.getElementById('hora');
+    const servico = document.getElementById('servico');
+
+    function formatarData(data) {
+      if (!data) return "";
+      const d = new Date(data);
+      d.setMinutes(d.getMinutes() + d.getTimezoneOffset());
+      return d.toISOString().split("T")[0];
+    }
+
+    function carregarAgendamentos(data) {
+      listaAgendamentos.innerHTML = "";
+      const dataFormatada = formatarData(data);
+      let agendamentos = JSON.parse(localStorage.getItem('agendamentos')) || [];
+
+      const filtrados = agendamentos.filter(item => item.data === dataFormatada);
+
+      if (filtrados.length === 0) {
+        listaAgendamentos.innerHTML = "<li>Nenhum agendamento para esta data.</li>";
+        return;
+      }
+
+      filtrados.forEach(item => {
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>${item.hora}</strong> — ${item.nome} <br><em>${item.servico}</em>`;
+        listaAgendamentos.appendChild(li);
+      });
+    }
+
+    dataEscolhida.addEventListener('change', () => {
+      carregarAgendamentos(dataEscolhida.value);
+    });
+
+    btnAgendar.addEventListener('click', () => {
+      const data = formatarData(dataEscolhida.value);
+
+      if (!data) {
+        alert("Escolha uma data primeiro!");
+        return;
+      }
+
+      if (!nome.value || !hora.value || !servico.value) {
+        alert("Preencha todos os campos!");
+        return;
+      }
+
+      let agendamentos = JSON.parse(localStorage.getItem('agendamentos')) || [];
+
+      agendamentos.push({
+        nome: nome.value,
+        hora: hora.value,
+        servico: servico.value,
+        data
+      });
+
+      localStorage.setItem('agendamentos', JSON.stringify(agendamentos));
+
+      nome.value = "";
+      hora.value = "";
+      servico.value = "";
+
+      carregarAgendamentos(dataEscolhida.value);
+
+      alert("✅ Agendamento salvo com sucesso!");
+    });
+  </script>
+</body>
+</html>
